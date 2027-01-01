@@ -69,13 +69,18 @@ class Preferences(ctx: Context) {
         get() = prefs.getBoolean(REPEATED_ENABLED, false)
         set(value) = prefs.edit { putBoolean(REPEATED_ENABLED, value) }
 
-    var repeatedCount: Int
+    val repeatedCount: Int
         get() = prefs.getInt(REPEATED_COUNT, DEFAULT_REPEATED_COUNT)
-        set(value) = prefs.edit { putInt(REPEATED_COUNT, value) }
 
-    var repeatedMinutes: Int
+    val repeatedMinutes: Int
         get() = prefs.getInt(REPEATED_MINUTES, DEFAULT_REPEATED_MINUTES)
-        set(value) = prefs.edit { putInt(REPEATED_MINUTES, value) }
+
+    fun setRepeatedRule(count: Int, minutes: Int) {
+        prefs.edit {
+            putInt(REPEATED_COUNT, count)
+            putInt(REPEATED_MINUTES, minutes)
+        }
+    }
 
     var repeatedBurstTimeout: Int
         get() = prefs.getInt(REPEATED_BURST_TIMEOUT, 0)
