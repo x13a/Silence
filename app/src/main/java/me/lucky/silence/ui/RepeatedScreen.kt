@@ -28,15 +28,28 @@ fun RepeatedScreen(prefs: Preferences, onBackPressed: () -> Boolean) {
     var minutesText by rememberSaveable { mutableStateOf(prefs.repeatedMinutes.toString()) }
     var timeoutText by rememberSaveable { mutableStateOf(prefs.repeatedBurstTimeout.toString()) }
 
+    fun validRule(): Pair<Int, Int>? {
+        val count = countText.toIntOrNull() ?: return null
+        val minutes = minutesText.toIntOrNull() ?: return null
+        return if (count < minutes) count to minutes else null
+    }
+
+    fun saveRule() {
+        val (count, minutes) = validRule() ?: return
+        prefs.setRepeatedRule(count, minutes)
+    }
+
+    val error = validRule() == null
     Screen(title = R.string.repeated_main, onBackPressed = onBackPressed) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(Dimension.PADDING)) {
             OutlinedTextField(
                 label = { Text(stringResource(R.string.repeated_count)) },
                 value = countText,
+                isError = error,
                 singleLine = true,
                 onValueChange = { newValue ->
                     countText = newValue.filter { it.isDigit() }
-                    newValue.toIntOrNull()?.let { prefs.repeatedCount = it }
+                    saveRule()
                 },
                 modifier = Modifier.weight(1f),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -45,10 +58,11 @@ fun RepeatedScreen(prefs: Preferences, onBackPressed: () -> Boolean) {
             OutlinedTextField(
                 label = { Text(stringResource(R.string.repeated_minutes)) },
                 value = minutesText,
+                isError = error,
                 singleLine = true,
                 onValueChange = { newValue ->
                     minutesText = newValue.filter { it.isDigit() }
-                    newValue.toIntOrNull()?.let { prefs.repeatedMinutes = it }
+                    saveRule()
                 },
                 modifier = Modifier.weight(1f),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
